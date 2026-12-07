@@ -1,0 +1,1673 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f1115" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>WorldWave Radio — Global Digital Radio</title>
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            m3: {
+              bg: '#0E1116',
+              surface: '#161A22',
+              surfaceContainer: '#1E232E',
+              surfaceContainerHigh: '#272D3B',
+              surfaceContainerHighest: '#31394A',
+              primary: '#A8C7FA',
+              onPrimary: '#062E6F',
+              primaryContainer: '#0842A0',
+              onPrimaryContainer: '#D3E3FD',
+              secondary: '#C2C7CF',
+              secondaryContainer: '#3B4858',
+              onSecondaryContainer: '#D7E3F7',
+              tertiary: '#7FCFFF',
+              outline: '#8E9199',
+              outlineVariant: '#44474E',
+              error: '#FFB4AB',
+              errorContainer: '#93000A',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Custom Material 3 Scrollbars & Animations */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #07090C;
+      color: #E2E2E6;
+      font-family: 'Inter', sans-serif;
+      overscroll-behavior-y: none;
+    }
+
+    /* Hide scrollbar for horizontal chips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Custom slim scrollbar for main list */
+    .m3-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .m3-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .m3-scroll::-webkit-scrollbar-thumb {
+      background: rgba(168, 199, 250, 0.2);
+      border-radius: 9999px;
+    }
+
+    /* Animated Equalizer Bars */
+    @keyframes eqBounce {
+      0%, 100% { height: 22%; }
+      50% { height: 95%; }
+    }
+    .eq-bar {
+      animation: eqBounce 0.8s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.2s; animation-duration: 0.65s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.4s; animation-duration: 0.9s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.1s; animation-duration: 0.72s; }
+
+    .eq-paused .eq-bar {
+      animation: none !important;
+      height: 25% !important;
+    }
+
+    /* Visualizer wave bars in Full Sheet */
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.25); }
+      50% { transform: scaleY(1); }
+    }
+    .vis-bar {
+      transform-origin: bottom;
+      animation: wavePulse 1.1s ease-in-out infinite;
+    }
+    .vis-paused .vis-bar {
+      animation: none !important;
+      transform: scaleY(0.18) !important;
+    }
+
+    /* Material Ripple / Press Feedback */
+    .m3-press {
+      transition: transform 0.14s cubic-bezier(0.2, 0, 0, 1), background-color 0.2s ease;
+    }
+    .m3-press:active {
+      transform: scale(0.97);
+    }
+
+    /* Range Slider Styling */
+    input[type="range"].m3-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].m3-slider::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #31394A;
+    }
+    input[type="range"].m3-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #A8C7FA;
+      margin-top: -6px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].m3-slider:active::-webkit-slider-thumb {
+      transform: scale(1.2);
+    }
+
+    /* Sheet slide transition */
+    .sheet-transition {
+      transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.25s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center sm:p-4 md:p-6 bg-[#06080B] selection:bg-m3-primary selection:text-m3-onPrimary">
+
+  <!-- Desktop Ambient Glow -->
+  <div class="hidden sm:block fixed inset-0 pointer-events-none overflow-hidden">
+    <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[520px] h-[520px] rounded-full bg-blue-600/10 blur-[120px]"></div>
+    <div class="absolute bottom-0 right-1/4 w-[400px] h-[400px] rounded-full bg-indigo-500/10 blur-[110px]"></div>
+  </div>
+
+  <!-- Android Device Frame Container -->
+  <div id="app-shell" class="relative w-full h-[100dvh] sm:w-[412px] sm:h-[860px] sm:max-h-[92vh] bg-m3-bg sm:rounded-[38px] sm:border-[6px] sm:border-[#232834] sm:shadow-[0_25px_80px_-15px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden">
+
+    <!-- Android Status Bar (Visible on Desktop Mockup) -->
+    <div class="hidden sm:flex items-center justify-between px-6 pt-2.5 pb-1 text-[11px] font-medium text-slate-300 select-none bg-m3-bg z-20">
+      <span id="status-clock">12:30</span>
+      <div class="w-20 h-4 bg-black rounded-full mx-auto flex items-center justify-end pr-2">
+        <div class="w-2 h-2 rounded-full bg-[#1a2639] border border-slate-700"></div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+        <i data-lucide="signal" class="w-3.5 h-3.5"></i>
+        <div class="flex items-center gap-0.5">
+          <span>94%</span>
+          <i data-lucide="battery-charging" class="w-3.5 h-3.5 text-m3-primary"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top App Bar (Material 3) -->
+    <header class="px-4 pt-3 pb-2 bg-m3-bg/95 backdrop-blur-md z-20 shrink-0">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-2xl bg-m3-primaryContainer flex items-center justify-center text-m3-onPrimaryContainer shadow-sm">
+            <i data-lucide="radio" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="font-display font-bold text-lg tracking-tight text-white leading-none">WorldWave</h1>
+            <p class="text-[11px] text-m3-secondary mt-0.5 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+              <span id="header-subtitle">Global Digital Tuner</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <!-- Sleep Timer Badge (if active) -->
+          <button id="header-timer-badge" onclick="openNowPlaying()" class="hidden px-2.5 py-1.5 rounded-full bg-m3-secondaryContainer text-m3-onSecondaryContainer text-xs font-semibold items-center gap-1 m3-press">
+            <i data-lucide="moon" class="w-3.5 h-3.5"></i>
+            <span id="header-timer-text">15m</span>
+          </button>
+
+          <!-- Random Global Station Button -->
+          <button onclick="playRandomStation()" title="Tune to a random global station" class="h-10 px-3.5 rounded-full bg-m3-surfaceContainerHigh hover:bg-m3-surfaceContainerHighest text-m3-primary text-xs font-semibold flex items-center gap-1.5 m3-press border border-white/5">
+            <i data-lucide="shuffle" class="w-4 h-4"></i>
+            <span>Surprise Me</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Pill (Material 3 SearchBar) -->
+      <div id="search-bar-wrapper" class="relative">
+        <div class="flex items-center bg-m3-surfaceContainerHigh rounded-full px-3.5 h-11 border border-white/5 focus-within:border-m3-primary/60 transition-colors">
+          <i data-lucide="search" class="w-4 h-4 text-m3-secondary shrink-0 mr-2.5"></i>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Search stations, cities, or frequencies..."
+            class="bg-transparent w-full text-sm text-white placeholder-m3-outline focus:outline-none"
+          />
+          <button id="clear-search-btn" onclick="clearSearch()" class="hidden p-1 text-m3-secondary hover:text-white rounded-full">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Viewport -->
+    <main id="main-scroll" class="flex-1 overflow-y-auto m3-scroll pb-36">
+
+      <!-- VIEW 1: EXPLORE -->
+      <section id="view-explore" class="px-4 pt-1 space-y-3">
+        <!-- Region Filter Chips -->
+        <div>
+          <div id="region-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Genre Filter Chips -->
+        <div>
+          <div id="genre-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- HTTPS / Stream Info Banner -->
+        <div class="flex items-center justify-between px-3 py-2 rounded-2xl bg-m3-surfaceContainer/80 border border-white/5 text-[11px] text-m3-secondary">
+          <div class="flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+            <span>Prioritizing HTTPS encrypted live streams for browser compatibility.</span>
+          </div>
+          <button onclick="refreshStations()" title="Reload stations" class="p-1.5 rounded-full hover:bg-white/10 text-m3-primary shrink-0 m3-press">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="refresh-icon"></i>
+          </button>
+        </div>
+
+        <!-- Section Header -->
+        <div class="flex items-center justify-between pt-1">
+          <h2 id="list-heading" class="text-xs font-semibold uppercase tracking-wider text-m3-secondary">Live Global Stations</h2>
+          <span id="station-count" class="text-xs text-m3-outline">Loading...</span>
+        </div>
+
+        <!-- Error / Dead Stream Recovery Banner -->
+        <div id="stream-error-banner" class="hidden p-3.5 rounded-2xl bg-m3-errorContainer/90 text-m3-error border border-red-400/20 flex items-center justify-between gap-3">
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5"></i>
+            <div class="text-xs">
+              <p class="font-semibold text-white">Stream unavailable or blocked</p>
+              <p id="stream-error-detail" class="opacity-90 mt-0.5">This station's server didn't respond.</p>
+            </div>
+          </div>
+          <button onclick="playNextStation()" class="px-3 py-1.5 rounded-full bg-white text-red-950 font-semibold text-xs shrink-0 m3-press shadow">
+            Try Next
+          </button>
+        </div>
+
+        <!-- Stations List Container -->
+        <div id="stations-list" class="space-y-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- VIEW 2: FAVORITES -->
+      <section id="view-favorites" class="hidden px-4 pt-2 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-display font-bold text-base text-white">Saved Stations</h2>
+            <p class="text-xs text-m3-secondary">Stored locally on your device</p>
+          </div>
+          <span id="favorites-count" class="px-2.5 py-1 rounded-full bg-m3-surfaceContainerHigh text-xs font-semibold text-m3-primary">0 saved</span>
+        </div>
+
+        <div id="favorites-list" class="space-y-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- VIEW 3: GLOBE / REGIONS -->
+      <section id="view-globe" class="hidden px-4 pt-2 space-y-4">
+        <!-- Interactive World Band Hero Card -->
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#172642] via-[#1A2233] to-[#131720] p-5 border border-m3-primary/20 shadow-lg">
+          <div class="relative z-10">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-m3-primary/15 text-m3-primary text-[11px] font-semibold mb-2">
+              <i data-lucide="globe-2" class="w-3.5 h-3.5"></i>
+              World Band Directory
+            </span>
+            <h2 class="font-display font-bold text-xl text-white">Explore Airwaves by Country</h2>
+            <p class="text-xs text-slate-300 mt-1 leading-relaxed">Jump directly into local broadcasts from Tokyo, London, Paris, New York, Berlin, Rio, and beyond.</p>
+          </div>
+          <!-- Decorative radar rings -->
+          <div class="absolute -right-8 -bottom-10 w-40 h-40 rounded-full border border-m3-primary/15 pointer-events-none"></div>
+          <div class="absolute -right-2 -bottom-4 w-28 h-28 rounded-full border border-m3-primary/20 pointer-events-none"></div>
+        </div>
+
+        <!-- Country Cards Grid -->
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-m3-secondary mb-2.5">Popular Broadcast Hubs</h3>
+          <div id="regions-grid" class="grid grid-cols-2 gap-2.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Persistent Bottom Mini-Player (Material 3 Elevated Card) -->
+    <div id="mini-player" class="absolute bottom-[72px] left-3 right-3 z-30 transition-all duration-300">
+      <div class="bg-[#232936]/95 backdrop-blur-xl border border-white/10 rounded-[24px] p-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.65)] flex items-center gap-3">
+        <!-- Artwork + Equalizer Overlay (Click expands sheet) -->
+        <button onclick="openNowPlaying()" class="relative w-12 h-12 rounded-2xl bg-m3-surfaceContainerHighest overflow-hidden shrink-0 flex items-center justify-center group m3-press">
+          <img id="mini-artwork" src="" alt="" class="w-full h-full object-cover hidden" />
+          <div id="mini-fallback-icon" class="text-m3-primary">
+            <i data-lucide="radio" class="w-6 h-6"></i>
+          </div>
+          <!-- Equalizer indicator -->
+          <div id="mini-eq" class="eq-paused absolute inset-0 bg-black/45 flex items-end justify-center gap-0.5 p-2.5">
+            <span class="eq-bar w-1 bg-m3-primary rounded-full"></span>
+            <span class="eq-bar w-1 bg-m3-primary rounded-full"></span>
+            <span class="eq-bar w-1 bg-m3-primary rounded-full"></span>
+            <span class="eq-bar w-1 bg-m3-primary rounded-full"></span>
+          </div>
+        </button>
+
+        <!-- Station Metadata (Click expands sheet) -->
+        <button onclick="openNowPlaying()" class="flex-1 min-w-0 text-left py-0.5">
+          <div class="flex items-center gap-1.5">
+            <span id="mini-status-badge" class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/10 text-m3-secondary">
+              READY
+            </span>
+            <span id="mini-country" class="text-[11px] text-m3-secondary truncate">Select a station</span>
+          </div>
+          <p id="mini-title" class="text-sm font-semibold text-white truncate mt-0.5">WorldWave Radio</p>
+        </button>
+
+        <!-- Mini Controls -->
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="mini-fav-btn" onclick="toggleCurrentFavorite(event)" aria-label="Favorite" class="w-10 h-10 rounded-full flex items-center justify-center text-m3-secondary hover:bg-white/10 m3-press">
+            <i data-lucide="heart" class="w-5 h-5"></i>
+          </button>
+          <button id="mini-play-btn" onclick="togglePlayPause(event)" aria-label="Play or Pause" class="w-11 h-11 rounded-2xl bg-m3-primary text-m3-onPrimary flex items-center justify-center shadow-md m3-press">
+            <i id="mini-play-icon" data-lucide="play" class="w-5 h-5 fill-current"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation Bar (Android Material 3 NavigationBar) -->
+    <nav class="h-[68px] bg-m3-surfaceContainer border-t border-white/5 px-4 flex items-center justify-around shrink-0 z-30 select-none">
+      <button onclick="switchTab('explore')" id="nav-explore" class="nav-item flex flex-col items-center justify-center w-24 py-1 group">
+        <div class="nav-pill w-16 h-8 rounded-full bg-m3-secondaryContainer text-m3-onSecondaryContainer flex items-center justify-center transition-colors">
+          <i data-lucide="compass" class="w-5 h-5"></i>
+        </div>
+        <span class="text-[11px] font-semibold text-white mt-1">Explore</span>
+      </button>
+
+      <button onclick="switchTab('favorites')" id="nav-favorites" class="nav-item flex flex-col items-center justify-center w-24 py-1 group">
+        <div class="nav-pill w-16 h-8 rounded-full bg-transparent text-m3-secondary flex items-center justify-center transition-colors group-hover:bg-white/5">
+          <i data-lucide="heart" class="w-5 h-5"></i>
+        </div>
+        <span class="text-[11px] font-medium text-m3-secondary mt-1">Favorites</span>
+      </button>
+
+      <button onclick="switchTab('globe')" id="nav-globe" class="nav-item flex flex-col items-center justify-center w-24 py-1 group">
+        <div class="nav-pill w-16 h-8 rounded-full bg-transparent text-m3-secondary flex items-center justify-center transition-colors group-hover:bg-white/5">
+          <i data-lucide="globe" class="w-5 h-5"></i>
+        </div>
+        <span class="text-[11px] font-medium text-m3-secondary mt-1">Regions</span>
+      </button>
+    </nav>
+
+    <!-- EXPANDABLE FULL-SCREEN "NOW PLAYING" SHEET -->
+    <div id="now-playing-sheet" class="sheet-transition translate-y-full opacity-0 pointer-events-none absolute inset-0 z-50 bg-gradient-to-b from-[#1A2234] via-m3-bg to-[#0B0D12] flex flex-col justify-between p-5 overflow-y-auto no-scrollbar">
+
+      <!-- Sheet Top Handle & Header -->
+      <div>
+        <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-3"></div>
+        <div class="flex items-center justify-between">
+          <button onclick="closeNowPlaying()" aria-label="Minimize player" class="w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white m3-press">
+            <i data-lucide="chevron-down" class="w-6 h-6"></i>
+          </button>
+          <div class="text-center">
+            <span class="text-[10px] font-bold uppercase tracking-widest text-m3-primary">Now Streaming</span>
+            <p id="sheet-source-label" class="text-xs text-m3-secondary">Live Digital Broadcast</p>
+          </div>
+          <button id="sheet-fav-btn" onclick="toggleCurrentFavorite(event)" aria-label="Toggle Favorite" class="w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white m3-press">
+            <i data-lucide="heart" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Center Artwork & Live Visualizer -->
+      <div class="my-auto py-4 flex flex-col items-center text-center">
+        <div class="relative w-48 h-48 sm:w-52 sm:h-52 rounded-[32px] bg-m3-surfaceContainerHigh shadow-[0_20px_50px_rgba(0,0,0,0.6)] border border-white/10 flex items-center justify-center overflow-hidden mb-5">
+          <img id="sheet-artwork" src="" alt="" class="w-full h-full object-cover hidden" />
+          <div id="sheet-fallback-art" class="flex flex-col items-center justify-center text-m3-primary">
+            <i data-lucide="radio" class="w-16 h-16 mb-2"></i>
+            <span class="text-xs font-semibold tracking-wider uppercase opacity-75">FM / DAB+</span>
+          </div>
+
+          <!-- Live Status Pill Overlay -->
+          <div class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/10 flex items-center gap-1.5">
+            <span id="sheet-live-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="sheet-status-text" class="text-[10px] font-bold tracking-wider uppercase text-white">READY</span>
+          </div>
+        </div>
+
+        <!-- Station Name & Location -->
+        <h2 id="sheet-title" class="font-display font-bold text-xl sm:text-2xl text-white line-clamp-2 px-2">Select a Station</h2>
+        <p id="sheet-location" class="text-sm text-m3-primary font-medium mt-1 flex items-center justify-center gap-1.5">
+          <span>🌍 Global Airwaves</span>
+        </p>
+
+        <!-- Metadata Pills (Codec, Bitrate, Language, Genre) -->
+        <div id="sheet-badges" class="flex flex-wrap items-center justify-center gap-1.5 mt-3">
+          <span class="px-2.5 py-1 rounded-full bg-white/5 text-[11px] text-m3-secondary">128k MP3</span>
+        </div>
+
+        <!-- Animated Audio Spectrum Visualizer -->
+        <div id="sheet-visualizer" class="vis-paused h-9 flex items-end justify-center gap-1.5 mt-4 px-6">
+          <span class="vis-bar w-1.5 h-full bg-m3-primary/70 rounded-full" style="animation-delay: 0.05s"></span>
+          <span class="vis-bar w-1.5 h-full bg-m3-primary rounded-full" style="animation-delay: 0.25s"></span>
+          <span class="vis-bar w-1.5 h-full bg-m3-tertiary rounded-full" style="animation-delay: 0.15s"></span>
+          <span class="vis-bar w-1.5 h-full bg-m3-primary rounded-full" style="animation-delay: 0.45s"></span>
+          <span class="vis-bar w-1.5 h-full bg-m3-tertiary rounded-full" style="animation-delay: 0.1s"></span>
+          <span class="vis-bar w-1.5 h-full bg-m3-primary rounded-full" style="animation-delay: 0.35s"></span>
+          <span class="vis-bar w-1.5 h-full bg-m3-tertiary rounded-full" style="animation-delay: 0.2s"></span>
+          <span class="vis-bar w-1.5 h-full bg-m3-primary rounded-full" style="animation-delay: 0.5s"></span>
+          <span class="vis-bar w-1.5 h-full bg-m3-tertiary rounded-full" style="animation-delay: 0.12s"></span>
+          <span class="vis-bar w-1.5 h-full bg-m3-primary/70 rounded-full" style="animation-delay: 0.3s"></span>
+        </div>
+      </div>
+
+      <!-- Transport Controls, Volume & Sleep Timer -->
+      <div class="space-y-4 pb-2">
+        <!-- Main Transport Row -->
+        <div class="flex items-center justify-center gap-6">
+          <button onclick="playPrevStation()" aria-label="Previous Station" class="w-12 h-12 rounded-full bg-m3-surfaceContainerHigh hover:bg-m3-surfaceContainerHighest text-white flex items-center justify-center m3-press">
+            <i data-lucide="skip-back" class="w-5 h-5"></i>
+          </button>
+
+          <button id="sheet-play-btn" onclick="togglePlayPause(event)" aria-label="Play or Pause" class="w-16 h-16 rounded-[24px] bg-m3-primary text-m3-onPrimary flex items-center justify-center shadow-[0_8px_25px_rgba(168,199,250,0.35)] m3-press">
+            <i id="sheet-play-icon" data-lucide="play" class="w-7 h-7 fill-current"></i>
+          </button>
+
+          <button onclick="playNextStation()" aria-label="Next Station" class="w-12 h-12 rounded-full bg-m3-surfaceContainerHigh hover:bg-m3-surfaceContainerHighest text-white flex items-center justify-center m3-press">
+            <i data-lucide="skip-forward" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Volume Control Card -->
+        <div class="bg-m3-surfaceContainer/90 border border-white/5 rounded-2xl px-4 py-3 flex items-center gap-3">
+          <button id="mute-btn" onclick="toggleMute()" aria-label="Mute or Unmute" class="text-m3-secondary hover:text-white m3-press">
+            <i id="volume-icon" data-lucide="volume-2" class="w-5 h-5"></i>
+          </button>
+          <input
+            id="volume-slider"
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            value="0.85"
+            class="m3-slider flex-1"
+            oninput="setVolume(this.value)"
+          />
+          <span id="volume-pct" class="text-xs font-medium text-m3-secondary w-9 text-right">85%</span>
+        </div>
+
+        <!-- Sleep Timer Selector -->
+        <div class="bg-m3-surfaceContainer/90 border border-white/5 rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs text-m3-secondary pl-1">
+            <i data-lucide="moon" class="w-4 h-4 text-m3-primary"></i>
+            <span id="sleep-timer-label">Sleep Timer</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <button onclick="setSleepTimer(0)" data-timer="0" class="timer-chip px-2.5 py-1 rounded-full text-xs font-semibold bg-m3-primary text-m3-onPrimary m3-press">Off</button>
+            <button onclick="setSleepTimer(15)" data-timer="15" class="timer-chip px-2.5 py-1 rounded-full text-xs font-semibold bg-white/5 text-m3-secondary m3-press">15m</button>
+            <button onclick="setSleepTimer(30)" data-timer="30" class="timer-chip px-2.5 py-1 rounded-full text-xs font-semibold bg-white/5 text-m3-secondary m3-press">30m</button>
+            <button onclick="setSleepTimer(60)" data-timer="60" class="timer-chip px-2.5 py-1 rounded-full text-xs font-semibold bg-white/5 text-m3-secondary m3-press">60m</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Snackbar / Toast Notification (Material 3) -->
+    <div id="snackbar" class="pointer-events-none opacity-0 translate-y-4 transition-all duration-200 fixed sm:absolute bottom-24 left-4 right-4 z-50 flex justify-center">
+      <div class="bg-[#E2E2E6] text-[#191C20] px-4 py-2.5 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2">
+        <span id="snackbar-text">Station added to Favorites</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Hidden HTML5 Audio Engine -->
+  <audio id="radio-audio" preload="none" crossorigin="anonymous"></audio>
+
+  <script>
+    /**
+     * WorldWave Radio - Android Material 3 Progressive Web App Prototype
+     * Uses Radio Browser open API with curated HTTPS fallback streams.
+     */
+
+    // 1. Curated Reliable Global HTTPS Streams (Always works even if API nodes are slow)
+    const CURATED_STATIONS = [
+      {
+        stationuuid: 'curated-somafm-groovesalad',
+        name: 'SomaFM: Groove Salad',
+        url_resolved: 'https://ice2.somafm.com/groovesalad-128-mp3',
+        favicon: 'https://somafm.com/img3/groovesalad-400.jpg',
+        country: 'United States',
+        countrycode: 'US',
+        tags: 'chill,ambient,electronic,lounge',
+        codec: 'MP3',
+        bitrate: 128,
+        language: 'English'
+      },
+      {
+        stationuuid: 'curated-radioparadise-main',
+        name: 'Radio Paradise (Main Mix)',
+        url_resolved: 'https://stream.radioparadise.com/aac-128',
+        favicon: 'https://radioparadise.com/apple-touch-icon.png',
+        country: 'United States',
+        countrycode: 'US',
+        tags: 'eclectic,rock,pop,indie,world',
+        codec: 'AAC',
+        bitrate: 128,
+        language: 'English'
+      },
+      {
+        stationuuid: 'curated-fip-france',
+        name: 'FIP Radio France',
+        url_resolved: 'https://icecast.radiofrance.fr/fip-midfi.mp3',
+        favicon: 'https://www.radiofrance.fr/dist/favicons/fip/apple-touch-icon.png',
+        country: 'France',
+        countrycode: 'FR',
+        tags: 'eclectic,jazz,world,pop,chanson',
+        codec: 'MP3',
+        bitrate: 128,
+        language: 'French'
+      },
+      {
+        stationuuid: 'curated-jazz24',
+        name: 'Jazz24 (KNKX Seattle)',
+        url_resolved: 'https://live.wostreaming.net/direct/ppm-jazz24aac-ibc1',
+        favicon: 'https://www.jazz24.org/wp-content/uploads/2021/04/cropped-jazz24-icon-192x192.png',
+        country: 'United States',
+        countrycode: 'US',
+        tags: 'jazz,smooth jazz,blues',
+        codec: 'AAC',
+        bitrate: 128,
+        language: 'English'
+      },
+      {
+        stationuuid: 'curated-swiss-jazz',
+        name: 'Radio Swiss Jazz',
+        url_resolved: 'https://stream.srg-ssr.ch/m/rsj/mp3_128',
+        favicon: 'https://www.radioswissjazz.ch/apple-touch-icon.png',
+        country: 'Switzerland',
+        countrycode: 'CH',
+        tags: 'jazz,swing,soul',
+        codec: 'MP3',
+        bitrate: 128,
+        language: 'German / French'
+      },
+      {
+        stationuuid: 'curated-swiss-classic',
+        name: 'Radio Swiss Classic',
+        url_resolved: 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128',
+        favicon: 'https://www.radioswissclassic.ch/apple-touch-icon.png',
+        country: 'Switzerland',
+        countrycode: 'CH',
+        tags: 'classical,orchestra,piano',
+        codec: 'MP3',
+        bitrate: 128,
+        language: 'German'
+      },
+      {
+        stationuuid: 'curated-somafm-dronezone',
+        name: 'SomaFM: Drone Zone',
+        url_resolved: 'https://ice2.somafm.com/dronezone-128-mp3',
+        favicon: 'https://somafm.com/img3/dronezone-400.jpg',
+        country: 'United States',
+        countrycode: 'US',
+        tags: 'chill,ambient,space,meditation',
+        codec: 'MP3',
+        bitrate: 128,
+        language: 'English'
+      },
+      {
+        stationuuid: 'curated-france-info',
+        name: 'France Info Live',
+        url_resolved: 'https://icecast.radiofrance.fr/franceinfo-midfi.mp3',
+        favicon: 'https://www.radiofrance.fr/dist/favicons/franceinfo/apple-touch-icon.png',
+        country: 'France',
+        countrycode: 'FR',
+        tags: 'news,talk,global',
+        codec: 'MP3',
+        bitrate: 128,
+        language: 'French'
+      },
+      {
+        stationuuid: 'curated-kexp-seattle',
+        name: 'KEXP 90.3 FM Seattle',
+        url_resolved: 'https://kexp-mp3-128.streamguys1.com/kexp128.mp3',
+        favicon: 'https://www.kexp.org/static/assets/img/apple-touch-icon.png',
+        country: 'United States',
+        countrycode: 'US',
+        tags: 'indie,rock,alternative,electronic',
+        codec: 'MP3',
+        bitrate: 128,
+        language: 'English'
+      },
+      {
+        stationuuid: 'curated-lofi-girl-synth',
+        name: 'Nightride FM — Synthwave',
+        url_resolved: 'https://stream.nightride.fm/nightride.m4a',
+        favicon: 'https://nightride.fm/assets/img/icon-192.png',
+        country: 'Global',
+        countrycode: 'GL',
+        tags: 'electronic,synthwave,chill,lofi',
+        codec: 'AAC',
+        bitrate: 128,
+        language: 'Instrumental'
+      },
+      {
+        stationuuid: 'curated-capital-uk',
+        name: 'Capital UK London',
+        url_resolved: 'https://media-ice.musicradio.com/CapitalUKMP3',
+        favicon: 'https://www.capitalfm.com/assets_v4r/capital/img/apple-touch-icon.png',
+        country: 'United Kingdom',
+        countrycode: 'GB',
+        tags: 'pop,top 40,hits,uk',
+        codec: 'MP3',
+        bitrate: 128,
+        language: 'English'
+      },
+      {
+        stationuuid: 'curated-classic-fm-uk',
+        name: 'Classic FM UK',
+        url_resolved: 'https://media-ice.musicradio.com/ClassicFMMP3',
+        favicon: 'https://www.classicfm.com/assets_v4r/classicfm/img/apple-touch-icon.png',
+        country: 'United Kingdom',
+        countrycode: 'GB',
+        tags: 'classical,symphony,uk',
+        codec: 'MP3',
+        bitrate: 128,
+        language: 'English'
+      }
+    ];
+
+    // Region & Genre definitions
+    const REGIONS = [
+      { id: 'ALL', label: 'All World', flag: '🌍', code: '' },
+      { id: 'GB', label: 'UK', flag: '🇬🇧', code: 'GB' },
+      { id: 'US', label: 'USA', flag: '🇺🇸', code: 'US' },
+      { id: 'FR', label: 'France', flag: '🇫🇷', code: 'FR' },
+      { id: 'JP', label: 'Japan', flag: '🇯🇵', code: 'JP' },
+      { id: 'DE', label: 'Germany', flag: '🇩🇪', code: 'DE' },
+      { id: 'BR', label: 'Brazil', flag: '🇧🇷', code: 'BR' },
+      { id: 'GLOBAL', label: 'Global', flag: '🌐', code: 'GL' }
+    ];
+
+    const GENRES = [
+      { id: 'all', label: 'All Genres', tag: '' },
+      { id: 'pop', label: 'Pop', tag: 'pop' },
+      { id: 'jazz', label: 'Jazz', tag: 'jazz' },
+      { id: 'chill', label: 'Chill / Lo-Fi', tag: 'chill' },
+      { id: 'news', label: 'News', tag: 'news' },
+      { id: 'classical', label: 'Classical', tag: 'classical' },
+      { id: 'electronic', label: 'Electronic', tag: 'electronic' },
+      { id: 'rock', label: 'Rock', tag: 'rock' }
+    ];
+
+    const BROADCAST_HUBS = [
+      { code: 'GB', name: 'United Kingdom', city: 'London & BBC Hubs', flag: '🇬🇧', accent: 'from-blue-600/20 to-red-600/10' },
+      { code: 'US', name: 'United States', city: 'New York, Seattle & LA', flag: '🇺🇸', accent: 'from-indigo-600/20 to-blue-500/10' },
+      { code: 'FR', name: 'France', city: 'Paris & Radio France', flag: '🇫🇷', accent: 'from-sky-500/20 to-rose-500/10' },
+      { code: 'JP', name: 'Japan', city: 'Tokyo J-Pop & Anime', flag: '🇯🇵', accent: 'from-rose-500/20 to-amber-500/10' },
+      { code: 'DE', name: 'Germany', city: 'Berlin Techno & Kultur', flag: '🇩🇪', accent: 'from-amber-500/20 to-emerald-500/10' },
+      { code: 'BR', name: 'Brazil', city: 'Rio Bossa Nova & Samba', flag: '🇧🇷', accent: 'from-emerald-500/20 to-yellow-500/10' },
+      { code: 'CH', name: 'Switzerland', city: 'Zurich & Geneva', flag: '🇨🇭', accent: 'from-red-500/20 to-slate-500/10' },
+      { code: 'CA', name: 'Canada', city: 'Toronto & Montreal', flag: '🇨🇦', accent: 'from-red-600/20 to-orange-500/10' }
+    ];
+
+    // App State
+    const state = {
+      stations: [...CURATED_STATIONS],
+      filteredStations: [...CURATED_STATIONS],
+      favorites: [],
+      currentStation: CURATED_STATIONS[0],
+      isPlaying: false,
+      connectionStatus: 'READY', // READY | CONNECTING | LIVE | ERROR
+      selectedRegion: 'ALL',
+      selectedGenre: 'all',
+      searchQuery: '',
+      activeTab: 'explore',
+      volume: 0.85,
+      isMuted: false,
+      sleepTimerMinutes: 0,
+      sleepTimerEnd: null,
+      sleepTimerInterval: null,
+      isLoadingApi: false
+    };
+
+    // DOM Elements
+    const audioEl = document.getElementById('radio-audio');
+    const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('clear-search-btn');
+
+    // Initialize Application
+    function initApp() {
+      loadFavorites();
+      renderFilterChips();
+      renderBroadcastHubs();
+      updatePlayerUI();
+      renderStationsList();
+      renderFavoritesList();
+      setupAudioListeners();
+      setupSearchListener();
+      updateClock();
+      setInterval(updateClock, 30000);
+      lucide.createIcons();
+
+      // Fetch live global stations from Radio Browser API in background
+      fetchRadioBrowserStations();
+    }
+
+    // Update Android status clock
+    function updateClock() {
+      const now = new Date();
+      const clockEl = document.getElementById('status-clock');
+      if (clockEl) {
+        clockEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+      }
+    }
+
+    // Convert ISO country code to Flag Emoji
+    function getCountryFlag(countryCode) {
+      if (!countryCode || countryCode === 'GL' || countryCode.length !== 2) return '🌍';
+      const codePoints = countryCode
+        .toUpperCase()
+        .split('')
+        .map(char => 127397 + char.charCodeAt());
+      return String.fromCodePoint(...codePoints);
+    }
+
+    // LocalStorage Favorites Management
+    function loadFavorites() {
+      try {
+        const raw = localStorage.getItem('worldwave_favorites_v1');
+        if (raw) {
+          state.favorites = JSON.parse(raw);
+        }
+      } catch (e) {
+        state.favorites = [];
+      }
+    }
+
+    function saveFavorites() {
+      try {
+        localStorage.setItem('worldwave_favorites_v1', JSON.stringify(state.favorites));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function isFavorite(stationuuid) {
+      return state.favorites.some(s => s.stationuuid === stationuuid);
+    }
+
+    function toggleFavorite(station, event) {
+      if (event) event.stopPropagation();
+      if (!station) return;
+
+      const exists = isFavorite(station.stationuuid);
+      if (exists) {
+        state.favorites = state.favorites.filter(s => s.stationuuid !== station.stationuuid);
+        showSnackbar(`Removed "${station.name}" from Favorites`);
+      } else {
+        state.favorites.unshift(station);
+        showSnackbar(`Saved "${station.name}" to Favorites`);
+      }
+
+      saveFavorites();
+      renderStationsList();
+      renderFavoritesList();
+      updateFavoriteButtons();
+    }
+
+    function toggleCurrentFavorite(event) {
+      if (state.currentStation) {
+        toggleFavorite(state.currentStation, event);
+      }
+    }
+
+    // Radio Browser API Integration (Prioritizing HTTPS & Working Streams)
+    async function fetchRadioBrowserStations() {
+      state.isLoadingApi = true;
+      const refreshIcon = document.getElementById('refresh-icon');
+      if (refreshIcon) refreshIcon.classList.add('animate-spin');
+
+      const mirrors = [
+        'https://de1.api.radio-browser.info',
+        'https://at1.api.radio-browser.info',
+        'https://nl1.api.radio-browser.info'
+      ];
+
+      // Build query params based on active filters
+      const params = new URLSearchParams({
+        limit: '45',
+        hidebroken: 'true',
+        is_https: 'true',
+        order: 'clickcount',
+        reverse: 'true'
+      });
+
+      if (state.selectedRegion !== 'ALL' && state.selectedRegion !== 'GLOBAL') {
+        params.set('countrycode', state.selectedRegion);
+      }
+      if (state.selectedGenre !== 'all') {
+        params.set('tag', state.selectedGenre);
+      }
+      if (state.searchQuery.trim().length > 1) {
+        params.set('name', state.searchQuery.trim());
+      }
+
+      let fetched = null;
+
+      for (const baseUrl of mirrors) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 5500);
+
+          const res = await fetch(`${baseUrl}/json/stations/search?${params.toString()}`, {
+            signal: controller.signal,
+            headers: { 'Accept': 'application/json' }
+          });
+          clearTimeout(timeoutId);
+
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && data.length > 0) {
+              fetched = data;
+              break;
+            }
+          }
+        } catch (err) {
+          // Try next mirror silently
+        }
+      }
+
+      state.isLoadingApi = false;
+      if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+
+      if (fetched && fetched.length > 0) {
+        // Filter strictly for playable HTTPS streams & deduplicate by name
+        const seenNames = new Set();
+        const cleanApiStations = fetched
+          .filter(st => {
+            const url = (st.url_resolved || st.url || '').trim();
+            if (!url.startsWith('https://')) return false;
+            const cleanName = (st.name || '').trim().toLowerCase();
+            if (!cleanName || seenNames.has(cleanName)) return false;
+            seenNames.add(cleanName);
+            return true;
+          })
+          .map(st => ({
+            stationuuid: st.stationuuid,
+            name: st.name.trim(),
+            url_resolved: (st.url_resolved || st.url).trim(),
+            favicon: st.favicon || '',
+            country: st.country || 'Global',
+            countrycode: st.countrycode || 'GL',
+            tags: st.tags || 'radio,live',
+            codec: st.codec || 'MP3',
+            bitrate: st.bitrate || 128,
+            language: st.language || ''
+          }));
+
+        // Combine curated matches at top when browsing default/broad filters
+        const matchingCurated = filterCuratedStations();
+        const combined = [...matchingCurated];
+        const existingIds = new Set(combined.map(c => c.name.toLowerCase()));
+
+        for (const apiSt of cleanApiStations) {
+          if (!existingIds.has(apiSt.name.toLowerCase())) {
+            combined.push(apiSt);
+            existingIds.add(apiSt.name.toLowerCase());
+          }
+        }
+
+        state.stations = combined;
+        state.filteredStations = combined;
+      } else {
+        // Fallback smoothly to curated stations
+        const matchingCurated = filterCuratedStations();
+        state.stations = matchingCurated.length > 0 ? matchingCurated : [...CURATED_STATIONS];
+        state.filteredStations = state.stations;
+      }
+
+      renderStationsList();
+    }
+
+    function filterCuratedStations() {
+      return CURATED_STATIONS.filter(st => {
+        const matchRegion =
+          state.selectedRegion === 'ALL' ||
+          (state.selectedRegion === 'GLOBAL' && st.countrycode === 'GL') ||
+          st.countrycode === state.selectedRegion;
+
+        const matchGenre =
+          state.selectedGenre === 'all' ||
+          st.tags.toLowerCase().includes(state.selectedGenre.toLowerCase());
+
+        const q = state.searchQuery.trim().toLowerCase();
+        const matchQuery =
+          !q ||
+          st.name.toLowerCase().includes(q) ||
+          st.country.toLowerCase().includes(q) ||
+          st.tags.toLowerCase().includes(q);
+
+        return matchRegion && matchGenre && matchQuery;
+      });
+    }
+
+    function refreshStations() {
+      showSnackbar('Refreshing global directory...');
+      fetchRadioBrowserStations();
+    }
+
+    // Filter Chip Rendering & Selection
+    function renderFilterChips() {
+      const regionContainer = document.getElementById('region-chips');
+      regionContainer.innerHTML = REGIONS.map(r => {
+        const active = state.selectedRegion === r.id;
+        return `
+          <button
+            onclick="selectRegion('${r.id}')"
+            class="shrink-0 h-8 px-3.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all m3-press border ${
+              active
+                ? 'bg-m3-primary text-m3-onPrimary border-m3-primary shadow-sm'
+                : 'bg-m3-surfaceContainerHigh text-m3-secondary border-white/5 hover:text-white'
+            }"
+          >
+            <span>${r.flag}</span>
+            <span>${r.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      const genreContainer = document.getElementById('genre-chips');
+      genreContainer.innerHTML = GENRES.map(g => {
+        const active = state.selectedGenre === g.id;
+        return `
+          <button
+            onclick="selectGenre('${g.id}')"
+            class="shrink-0 h-7 px-3 rounded-lg text-[11px] font-medium transition-all m3-press border ${
+              active
+                ? 'bg-m3-secondaryContainer text-m3-onSecondaryContainer border-m3-primary/30'
+                : 'bg-transparent text-m3-outline border-m3-outlineVariant/60 hover:text-slate-200'
+            }"
+          >
+            ${g.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectRegion(regionId) {
+      state.selectedRegion = regionId;
+      renderFilterChips();
+      // Immediate local filter while API fetches
+      state.filteredStations = filterCuratedStations();
+      renderStationsList();
+      fetchRadioBrowserStations();
+    }
+
+    function selectGenre(genreId) {
+      state.selectedGenre = genreId;
+      renderFilterChips();
+      state.filteredStations = filterCuratedStations();
+      renderStationsList();
+      fetchRadioBrowserStations();
+    }
+
+    // Search Input Handler
+    let searchDebounce = null;
+    function setupSearchListener() {
+      searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+
+        // Instant local filter
+        const q = state.searchQuery.trim().toLowerCase();
+        if (!q) {
+          state.filteredStations = [...state.stations];
+        } else {
+          state.filteredStations = state.stations.filter(st =>
+            st.name.toLowerCase().includes(q) ||
+            st.country.toLowerCase().includes(q) ||
+            st.tags.toLowerCase().includes(q)
+          );
+        }
+        renderStationsList();
+
+        // Debounced API search
+        clearTimeout(searchDebounce);
+        searchDebounce = setTimeout(() => {
+          if (state.activeTab !== 'explore') switchTab('explore');
+          fetchRadioBrowserStations();
+        }, 450);
+      });
+    }
+
+    function clearSearch() {
+      searchInput.value = '';
+      state.searchQuery = '';
+      clearSearchBtn.classList.add('hidden');
+      fetchRadioBrowserStations();
+    }
+
+    // Render Stations List
+    function renderStationsList() {
+      const container = document.getElementById('stations-list');
+      const countEl = document.getElementById('station-count');
+      const list = state.filteredStations;
+
+      countEl.textContent = `${list.length} station${list.length === 1 ? '' : 's'}`;
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="py-12 px-4 text-center rounded-3xl bg-m3-surfaceContainer/50 border border-white/5">
+            <div class="w-12 h-12 rounded-2xl bg-m3-surfaceContainerHigh text-m3-primary mx-auto flex items-center justify-center mb-3">
+              <i data-lucide="radio" class="w-6 h-6"></i>
+            </div>
+            <p class="text-sm font-semibold text-white">No matching stations found</p>
+            <p class="text-xs text-m3-secondary mt-1">Try clearing filters or tuning into a random station.</p>
+            <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-full bg-m3-primary text-m3-onPrimary text-xs font-semibold m3-press">
+              Reset Filters
+            </button>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = list.map(station => createStationCardHTML(station)).join('');
+      lucide.createIcons();
+    }
+
+    function resetFilters() {
+      state.selectedRegion = 'ALL';
+      state.selectedGenre = 'all';
+      state.searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderFilterChips();
+      fetchRadioBrowserStations();
+    }
+
+    // Render Favorites List
+    function renderFavoritesList() {
+      const container = document.getElementById('favorites-list');
+      const countBadge = document.getElementById('favorites-count');
+      countBadge.textContent = `${state.favorites.length} saved`;
+
+      if (state.favorites.length === 0) {
+        container.innerHTML = `
+          <div class="py-14 px-5 text-center rounded-3xl bg-m3-surfaceContainer/50 border border-white/5">
+            <div class="w-14 h-14 rounded-2xl bg-m3-surfaceContainerHigh text-m3-primary mx-auto flex items-center justify-center mb-3">
+              <i data-lucide="heart" class="w-7 h-7"></i>
+            </div>
+            <p class="text-sm font-semibold text-white">No favorite stations yet</p>
+            <p class="text-xs text-m3-secondary mt-1 max-w-[240px] mx-auto leading-relaxed">
+              Tap the heart icon on any radio station to save it here for instant access.
+            </p>
+            <button onclick="switchTab('explore')" class="mt-4 px-4 py-2 rounded-full bg-m3-primary text-m3-onPrimary text-xs font-semibold m3-press">
+              Explore Stations
+            </button>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = state.favorites.map(station => createStationCardHTML(station)).join('');
+      lucide.createIcons();
+    }
+
+    // Render Regions / Globe Hub Grid
+    function renderBroadcastHubs() {
+      const grid = document.getElementById('regions-grid');
+      grid.innerHTML = BROADCAST_HUBS.map(hub => `
+        <button
+          onclick="jumpToCountry('${hub.code}')"
+          class="text-left p-3.5 rounded-2xl bg-gradient-to-br ${hub.accent} bg-m3-surfaceContainer border border-white/10 hover:border-m3-primary/40 transition-all m3-press flex flex-col justify-between h-28"
+        >
+          <div class="flex items-center justify-between">
+            <span class="text-2xl">${hub.flag}</span>
+            <span class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-white">
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div>
+            <p class="font-display font-bold text-sm text-white leading-tight">${hub.name}</p>
+            <p class="text-[11px] text-m3-secondary truncate mt-0.5">${hub.city}</p>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function jumpToCountry(countryCode) {
+      // Add country dynamically to REGIONS if not present
+      if (!REGIONS.some(r => r.id === countryCode)) {
+        const hub = BROADCAST_HUBS.find(h => h.code === countryCode);
+        if (hub) {
+          REGIONS.splice(1, 0, { id: hub.code, label: hub.name, flag: hub.flag, code: hub.code });
+        }
+      }
+      state.selectedRegion = countryCode;
+      state.selectedGenre = 'all';
+      renderFilterChips();
+      switchTab('explore');
+      fetchRadioBrowserStations();
+    }
+
+    // Generate Single Material 3 Station Card
+    function createStationCardHTML(station) {
+      const isCurrent = state.currentStation && state.currentStation.stationuuid === station.stationuuid;
+      const fav = isFavorite(station.stationuuid);
+      const flag = getCountryFlag(station.countrycode);
+      const tags = (station.tags || '')
+        .split(',')
+        .map(t => t.trim())
+        .filter(Boolean)
+        .slice(0, 2);
+
+      const safeStationJson = encodeURIComponent(JSON.stringify(station));
+
+      return `
+        <div
+          onclick="playStationFromEncoded('${safeStationJson}')"
+          class="group relative p-3 rounded-[22px] border transition-all cursor-pointer m3-press flex items-center gap-3 ${
+            isCurrent
+              ? 'bg-m3-primaryContainer/35 border-m3-primary/50 shadow-md'
+              : 'bg-m3-surfaceContainer hover:bg-m3-surfaceContainerHigh border-white/5'
+          }"
+        >
+          <!-- Artwork Thumbnail -->
+          <div class="relative w-13 h-13 w-[52px] h-[52px] rounded-2xl bg-m3-surfaceContainerHighest overflow-hidden shrink-0 flex items-center justify-center border border-white/5">
+            ${
+              station.favicon
+                ? `<img src="${station.favicon}" alt="" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-cover" />`
+                : ''
+            }
+            <div class="${station.favicon ? 'hidden' : 'flex'} w-full h-full items-center justify-center text-m3-primary bg-gradient-to-br from-m3-surfaceContainerHigh to-m3-surface">
+              <i data-lucide="radio" class="w-6 h-6"></i>
+            </div>
+
+            ${
+              isCurrent
+                ? `<div class="${state.isPlaying ? '' : 'eq-paused'} absolute inset-0 bg-black/55 flex items-end justify-center gap-0.5 p-3">
+                     <span class="eq-bar w-1 bg-m3-primary rounded-full"></span>
+                     <span class="eq-bar w-1 bg-m3-primary rounded-full"></span>
+                     <span class="eq-bar w-1 bg-m3-primary rounded-full"></span>
+                   </div>`
+                : ''
+            }
+          </div>
+
+          <!-- Station Details -->
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h3 class="text-sm font-semibold text-white truncate">${escapeHTML(station.name)}</h3>
+            </div>
+
+            <div class="flex items-center gap-1.5 text-xs text-m3-secondary mt-0.5">
+              <span>${flag}</span>
+              <span class="truncate">${escapeHTML(station.country || 'Global')}</span>
+              <span class="text-m3-outline">•</span>
+              <span class="shrink-0 text-[10px] font-semibold px-1.5 py-0.2 rounded bg-white/5 text-m3-primary">
+                ${station.bitrate ? station.bitrate + 'k ' : ''}${escapeHTML(station.codec || 'MP3')}
+              </span>
+            </div>
+
+            ${
+              tags.length > 0
+                ? `<div class="flex items-center gap-1 mt-1.5 overflow-hidden">
+                     ${tags.map(t => `<span class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-m3-outline truncate max-w-[90px]">#${escapeHTML(t)}</span>`).join('')}
+                   </div>`
+                : ''
+            }
+          </div>
+
+          <!-- Favorite Heart Button -->
+          <button
+            onclick="toggleFavoriteFromEncoded('${safeStationJson}', event)"
+            aria-label="Favorite station"
+            class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors hover:bg-white/10 ${
+              fav ? 'text-rose-400' : 'text-m3-outline hover:text-white'
+            }"
+          >
+            <i data-lucide="heart" class="w-5 h-5 ${fav ? 'fill-current' : ''}"></i>
+          </button>
+        </div>
+      `;
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function playStationFromEncoded(encoded) {
+      try {
+        const station = JSON.parse(decodeURIComponent(encoded));
+        playStation(station);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function toggleFavoriteFromEncoded(encoded, event) {
+      try {
+        const station = JSON.parse(decodeURIComponent(encoded));
+        toggleFavorite(station, event);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // Audio Engine & Playback Control
+    function setupAudioListeners() {
+      audioEl.volume = state.volume;
+
+      audioEl.addEventListener('waiting', () => {
+        state.connectionStatus = 'CONNECTING';
+        updatePlayerUI();
+      });
+
+      audioEl.addEventListener('playing', () => {
+        state.isPlaying = true;
+        state.connectionStatus = 'LIVE';
+        hideStreamError();
+        updatePlayerUI();
+        renderStationsList();
+        renderFavoritesList();
+      });
+
+      audioEl.addEventListener('pause', () => {
+        state.isPlaying = false;
+        if (state.connectionStatus !== 'ERROR') {
+          state.connectionStatus = 'PAUSED';
+        }
+        updatePlayerUI();
+        renderStationsList();
+        renderFavoritesList();
+      });
+
+      audioEl.addEventListener('error', () => {
+        handleStreamFailure('Stream unavailable or blocked by CORS.');
+      });
+    }
+
+    function playStation(station) {
+      if (!station || !station.url_resolved) return;
+
+      hideStreamError();
+      state.currentStation = station;
+      state.connectionStatus = 'CONNECTING';
+      state.isPlaying = true;
+
+      updatePlayerUI();
+      renderStationsList();
+      renderFavoritesList();
+
+      try {
+        audioEl.pause();
+        audioEl.src = station.url_resolved;
+        audioEl.load();
+
+        const playPromise = audioEl.play();
+        if (playPromise !== undefined) {
+          playPromise.catch((err) => {
+            // Auto-play policy or broken stream
+            if (err.name === 'NotAllowedError') {
+              state.isPlaying = false;
+              state.connectionStatus = 'PAUSED';
+              updatePlayerUI();
+              showSnackbar('Tap Play to start audio');
+            } else {
+              handleStreamFailure('Could not connect to station stream.');
+            }
+          });
+        }
+      } catch (e) {
+        handleStreamFailure('Invalid stream address.');
+      }
+    }
+
+    function handleStreamFailure(reason) {
+      state.isPlaying = false;
+      state.connectionStatus = 'ERROR';
+      updatePlayerUI();
+      renderStationsList();
+      renderFavoritesList();
+
+      const banner = document.getElementById('stream-error-banner');
+      const detail = document.getElementById('stream-error-detail');
+      detail.textContent = reason || 'Stream unavailable - try another station.';
+      banner.classList.remove('hidden');
+    }
+
+    function hideStreamError() {
+      const banner = document.getElementById('stream-error-banner');
+      banner.classList.add('hidden');
+    }
+
+    function togglePlayPause(event) {
+      if (event) event.stopPropagation();
+      if (!state.currentStation) {
+        playStation(CURATED_STATIONS[0]);
+        return;
+      }
+
+      if (state.isPlaying) {
+        audioEl.pause();
+      } else {
+        if (!audioEl.src || state.connectionStatus === 'ERROR') {
+          playStation(state.currentStation);
+        } else {
+          state.connectionStatus = 'CONNECTING';
+          updatePlayerUI();
+          audioEl.play().catch(() => {
+            playStation(state.currentStation);
+          });
+        }
+      }
+    }
+
+    function playNextStation() {
+      const pool = state.filteredStations.length > 0 ? state.filteredStations : CURATED_STATIONS;
+      if (!state.currentStation) {
+        playStation(pool[0]);
+        return;
+      }
+      const idx = pool.findIndex(s => s.stationuuid === state.currentStation.stationuuid);
+      const nextIdx = (idx + 1) % pool.length;
+      playStation(pool[nextIdx]);
+    }
+
+    function playPrevStation() {
+      const pool = state.filteredStations.length > 0 ? state.filteredStations : CURATED_STATIONS;
+      if (!state.currentStation) {
+        playStation(pool[0]);
+        return;
+      }
+      const idx = pool.findIndex(s => s.stationuuid === state.currentStation.stationuuid);
+      const prevIdx = (idx - 1 + pool.length) % pool.length;
+      playStation(pool[prevIdx]);
+    }
+
+    function playRandomStation() {
+      const pool = state.stations.length > 0 ? state.stations : CURATED_STATIONS;
+      let candidate = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && state.currentStation && candidate.stationuuid === state.currentStation.stationuuid) {
+        candidate = pool[(pool.indexOf(candidate) + 1) % pool.length];
+      }
+      showSnackbar(`Tuning into ${candidate.name} (${candidate.country})...`);
+      playStation(candidate);
+    }
+
+    // Volume & Mute Controls
+    function setVolume(val) {
+      const numeric = parseFloat(val);
+      state.volume = numeric;
+      state.isMuted = numeric === 0;
+      audioEl.volume = numeric;
+      audioEl.muted = state.isMuted;
+      updateVolumeUI();
+    }
+
+    function toggleMute() {
+      state.isMuted = !state.isMuted;
+      audioEl.muted = state.isMuted;
+      updateVolumeUI();
+    }
+
+    function updateVolumeUI() {
+      const slider = document.getElementById('volume-slider');
+      const pct = document.getElementById('volume-pct');
+      const icon = document.getElementById('volume-icon');
+
+      const displayVol = state.isMuted ? 0 : Math.round(state.volume * 100);
+      slider.value = state.isMuted ? 0 : state.volume;
+      pct.textContent = `${displayVol}%`;
+
+      let iconName = 'volume-2';
+      if (state.isMuted || state.volume === 0) iconName = 'volume-x';
+      else if (state.volume < 0.5) iconName = 'volume-1';
+
+      icon.setAttribute('data-lucide', iconName);
+      lucide.createIcons();
+    }
+
+    // Sleep Timer Logic
+    function setSleepTimer(minutes) {
+      if (state.sleepTimerInterval) {
+        clearInterval(state.sleepTimerInterval);
+        state.sleepTimerInterval = null;
+      }
+
+      state.sleepTimerMinutes = minutes;
+
+      // Update active chip styling
+      document.querySelectorAll('.timer-chip').forEach(btn => {
+        const btnMin = parseInt(btn.getAttribute('data-timer'), 10);
+        if (btnMin === minutes) {
+          btn.className = 'timer-chip px-2.5 py-1 rounded-full text-xs font-semibold bg-m3-primary text-m3-onPrimary m3-press';
+        } else {
+          btn.className = 'timer-chip px-2.5 py-1 rounded-full text-xs font-semibold bg-white/5 text-m3-secondary m3-press';
+        }
+      });
+
+      const headerBadge = document.getElementById('header-timer-badge');
+      const headerText = document.getElementById('header-timer-text');
+      const label = document.getElementById('sleep-timer-label');
+
+      if (minutes === 0) {
+        state.sleepTimerEnd = null;
+        headerBadge.classList.add('hidden');
+        headerBadge.classList.remove('flex');
+        label.textContent = 'Sleep Timer';
+        showSnackbar('Sleep timer turned off');
+        return;
+      }
+
+      state.sleepTimerEnd = Date.now() + minutes * 60 * 1000;
+      headerBadge.classList.remove('hidden');
+      headerBadge.classList.add('flex');
+      showSnackbar(`Radio will pause in ${minutes} minutes`);
+
+      const updateCountdown = () => {
+        const remainingMs = state.sleepTimerEnd - Date.now();
+        if (remainingMs <= 0) {
+          clearInterval(state.sleepTimerInterval);
+          state.sleepTimerInterval = null;
+          audioEl.pause();
+          setSleepTimer(0);
+          showSnackbar('Sleep timer ended — playback paused');
+          return;
+        }
+        const minsLeft = Math.ceil(remainingMs / 60000);
+        headerText.textContent = `${minsLeft}m`;
+        label.textContent = `Sleep in ${minsLeft}m`;
+      };
+
+      updateCountdown();
+      state.sleepTimerInterval = setInterval(updateCountdown, 10000);
+    }
+
+    // Update Mini-Player & Full Now Playing Sheet UI
+    function updatePlayerUI() {
+      const st = state.currentStation;
+      if (!st) return;
+
+      const flag = getCountryFlag(st.countrycode);
+
+      // Mini Player Elements
+      document.getElementById('mini-title').textContent = st.name;
+      document.getElementById('mini-country').textContent = `${flag} ${st.country || 'Global'}`;
+
+      const miniArt = document.getElementById('mini-artwork');
+      const miniFallback = document.getElementById('mini-fallback-icon');
+      if (st.favicon) {
+        miniArt.src = st.favicon;
+        miniArt.classList.remove('hidden');
+        miniFallback.classList.add('hidden');
+        miniArt.onerror = () => {
+          miniArt.classList.add('hidden');
+          miniFallback.classList.remove('hidden');
+        };
+      } else {
+        miniArt.classList.add('hidden');
+        miniFallback.classList.remove('hidden');
+      }
+
+      // Sheet Elements
+      document.getElementById('sheet-title').textContent = st.name;
+      document.getElementById('sheet-location').innerHTML = `<span>${flag}</span><span>${escapeHTML(st.country || 'Global Airwaves')}</span>`;
+      document.getElementById('sheet-source-label').textContent = `${st.codec || 'MP3'} • ${st.bitrate || 128} kbps`;
+
+      const sheetArt = document.getElementById('sheet-artwork');
+      const sheetFallback = document.getElementById('sheet-fallback-art');
+      if (st.favicon) {
+        sheetArt.src = st.favicon;
+        sheetArt.classList.remove('hidden');
+        sheetFallback.classList.add('hidden');
+        sheetArt.onerror = () => {
+          sheetArt.classList.add('hidden');
+          sheetFallback.classList.remove('hidden');
+        };
+      } else {
+        sheetArt.classList.add('hidden');
+        sheetFallback.classList.remove('hidden');
+      }
+
+      // Metadata Badges in Sheet
+      const tags = (st.tags || '').split(',').map(t => t.trim()).filter(Boolean).slice(0, 3);
+      const badgesHTML = [
+        `<span class="px-2.5 py-1 rounded-full bg-m3-primary/15 text-m3-primary text-[11px] font-semibold">${st.bitrate || 128}k ${escapeHTML(st.codec || 'MP3')}</span>`,
+        st.language ? `<span class="px-2.5 py-1 rounded-full bg-white/5 text-m3-secondary text-[11px]">${escapeHTML(st.language)}</span>` : '',
+        ...tags.map(t => `<span class="px-2.5 py-1 rounded-full bg-white/5 text-m3-secondary text-[11px]">#${escapeHTML(t)}</span>`)
+      ].filter(Boolean).join('');
+      document.getElementById('sheet-badges').innerHTML = badgesHTML;
+
+      // Connection Status Styling
+      const miniBadge = document.getElementById('mini-status-badge');
+      const sheetStatusText = document.getElementById('sheet-status-text');
+      const sheetLiveDot = document.getElementById('sheet-live-dot');
+
+      if (state.connectionStatus === 'LIVE') {
+        miniBadge.className = 'inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+        miniBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> LIVE';
+        sheetStatusText.textContent = 'LIVE STREAM';
+        sheetLiveDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+      } else if (state.connectionStatus === 'CONNECTING') {
+        miniBadge.className = 'inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300';
+        miniBadge.textContent = 'CONNECTING...';
+        sheetStatusText.textContent = 'CONNECTING...';
+        sheetLiveDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+      } else if (state.connectionStatus === 'ERROR') {
+        miniBadge.className = 'inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-red-500/20 text-red-300';
+        miniBadge.textContent = 'UNAVAILABLE';
+        sheetStatusText.textContent = 'STREAM ERROR';
+        sheetLiveDot.className = 'w-2 h-2 rounded-full bg-red-400';
+      } else {
+        miniBadge.className = 'inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/10 text-m3-secondary';
+        miniBadge.textContent = 'PAUSED';
+        sheetStatusText.textContent = 'PAUSED';
+        sheetLiveDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+      }
+
+      // Play/Pause Icons & Equalizer Animation
+      const miniPlayIcon = document.getElementById('mini-play-icon');
+      const sheetPlayIcon = document.getElementById('sheet-play-icon');
+      const miniEq = document.getElementById('mini-eq');
+      const sheetVis = document.getElementById('sheet-visualizer');
+
+      const iconName = state.isPlaying ? 'pause' : 'play';
+      miniPlayIcon.setAttribute('data-lucide', iconName);
+      sheetPlayIcon.setAttribute('data-lucide', iconName);
+
+      if (state.isPlaying && state.connectionStatus === 'LIVE') {
+        miniEq.classList.remove('eq-paused');
+        sheetVis.classList.remove('vis-paused');
+      } else {
+        miniEq.classList.add('eq-paused');
+        sheetVis.classList.add('vis-paused');
+      }
+
+      updateFavoriteButtons();
+      lucide.createIcons();
+    }
+
+    function updateFavoriteButtons() {
+      if (!state.currentStation) return;
+      const fav = isFavorite(state.currentStation.stationuuid);
+
+      const miniBtn = document.getElementById('mini-fav-btn');
+      const sheetBtn = document.getElementById('sheet-fav-btn');
+
+      miniBtn.innerHTML = `<i data-lucide="heart" class="w-5 h-5 ${fav ? 'fill-rose-400 text-rose-400' : ''}"></i>`;
+      sheetBtn.innerHTML = `<i data-lucide="heart" class="w-5 h-5 ${fav ? 'fill-rose-400 text-rose-400' : ''}"></i>`;
+      lucide.createIcons();
+    }
+
+    // Bottom Navigation Tab Switching
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+
+      document.getElementById('view-explore').classList.toggle('hidden', tabName !== 'explore');
+      document.getElementById('view-favorites').classList.toggle('hidden', tabName !== 'favorites');
+      document.getElementById('view-globe').classList.toggle('hidden', tabName !== 'globe');
+
+      // Update Nav Pills
+      ['explore', 'favorites', 'globe'].forEach(t => {
+        const navBtn = document.getElementById(`nav-${t}`);
+        const pill = navBtn.querySelector('.nav-pill');
+        const label = navBtn.querySelector('span');
+
+        if (t === tabName) {
+          pill.className = 'nav-pill w-16 h-8 rounded-full bg-m3-secondaryContainer text-m3-onSecondaryContainer flex items-center justify-center transition-colors';
+          label.className = 'text-[11px] font-semibold text-white mt-1';
+        } else {
+          pill.className = 'nav-pill w-16 h-8 rounded-full bg-transparent text-m3-secondary flex items-center justify-center transition-colors group-hover:bg-white/5';
+          label.className = 'text-[11px] font-medium text-m3-secondary mt-1';
+        }
+      });
+
+      document.getElementById('main-scroll').scrollTop = 0;
+    }
+
+    // Expandable Full-Screen Now Playing Sheet
+    function openNowPlaying() {
+      const sheet = document.getElementById('now-playing-sheet');
+      sheet.classList.remove('translate-y-full', 'opacity-0', 'pointer-events-none');
+      sheet.classList.add('translate-y-0', 'opacity-100');
+    }
+
+    function closeNowPlaying() {
+      const sheet = document.getElementById('now-playing-sheet');
+      sheet.classList.add('translate-y-full', 'opacity-0', 'pointer-events-none');
+      sheet.classList.remove('translate-y-0', 'opacity-100');
+    }
+
+    // Material 3 Snackbar Notification
+    let snackbarTimeout = null;
+    function showSnackbar(message) {
+      const el = document.getElementById('snackbar');
+      const text = document.getElementById('snackbar-text');
+      text.textContent = message;
+
+      el.classList.remove('opacity-0', 'translate-y-4');
+      el.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(snackbarTimeout);
+      snackbarTimeout = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-4');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2600);
+    }
+
+    // Start App on DOM Ready
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
+```
